@@ -1,0 +1,74 @@
+#!/usr/bin/python3
+
+import argparse
+import sys
+#import tomllib
+
+arch_aliases = {
+    'x86-64': 'x86_64',
+    'amd64': 'x86_64',
+    'x64': 'x86_64',
+}
+
+default_bootloader = {
+    'x86_64': 'limine',
+}
+
+arch_target = {
+    'x86_64': 'arch/x86_64-alphos.json',
+}
+
+
+def eprint(*args, **kwargs):
+    print(*args, file=sys.stderr, **kwargs)
+
+def log_cfg(args, name, val, og=None):
+    if args.verbose:
+        eprint(f'{name}: {val}' +
+               (f' (as alias {og})' if og != None and og != val else ''))
+
+def canonicalize(id, name, aliases):
+    canon = aliases[id] if id in aliases else id
+
+    return canon
+
+def p_arg(*args, **kwargs):
+    print(*args, end=' ', **kwargs)
+
+def main(argv):
+    if len(argv) == 0:
+        print('cargo-args: error: argv is empty (likely a bug with invoking program)')
+
+    progname = argv[0]
+
+    parser = argparse.ArgumentParser(
+             prog=argv[0],
+             description='Provides build arguments for AlphOS kernel to Cargo')
+
+    parser.add_argument('arch',
+                        help='target architecture')
+    parser.add_argument('-B', '--bootloader',
+                        help='bootloader protocol')
+    parser.add_argument('-v', '--verbose',
+                        help='enable verbose logging to stderr',
+                        action='store_true')
+
+    args = parser.parse_args(args=argv[1:])
+
+    verbose = args.verbose
+
+    arch = canonicalize(args.arch, 'arch', arch_aliases)
+    log_cfg(args, 'arch', arch, og=args.arch)
+
+    bootloader = default_bootloader[arch] if args.bootloader == None else args.bootloader
+    log_cfg(args, 'bootloader', bootloader, og=args.bootloader)
+    if bootloader == None:
+        eprint(f'{progname}: error: bootloader protocol not specified and arch {arch} does not have a default bootloader protocol. Use option `-B` to specify.')
+
+    p_arg(f'-Zbuild-std=core')
+    p_arg(f'-Zjson-target-spec --target={arch_target[arch]}')
+    p_arg(f'--features=bootp_{bootloader}')
+
+
+if __name__ == '__main__':
+    main(sys.argv)

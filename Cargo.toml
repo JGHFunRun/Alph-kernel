@@ -1,0 +1,26 @@
+[package]
+name = "alphos-kernel"
+version = "0.1.0"
+edition = "2024"
+
+[[bin]]
+name = "alphos-kernel"
+path = "src/kmain.rs"
+
+[profile.dev]
+panic = "abort"
+
+[profile.release]
+panic = "abort"
+
+[dependencies]
+limine = "0.6.5"
+
+[build-dependencies]
+build-rs = "0.3.6"
+#cc = "1.14.0"
+
+[features]
+# bootloader protocols
+# must be marked with `bootp_`
+bootp_limine = []
