@@ -1,5 +1,4 @@
-//! GCC, Clang and Rustc may randomly emit calls to memcmp, memcpy, memmove, and
-//! memset, so they must be implemented here.
+//! Rustc and the core crate rely on these functions.
 
 #![allow(unsafe_op_in_unsafe_fn)]
 

@@ -1,7 +1,7 @@
 use crate::kmain;
 
-use crate::framebuf::{Framebuf, RgbColor};
 use crate::boot::BootloaderInfo;
+use crate::framebuf::{Framebuf, RgbColor};
 
 use limine::framebuffer::Framebuffer as LimineFramebuffer;
 use limine::paging::PagingMode;

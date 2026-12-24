@@ -21,6 +21,8 @@ build-rs = "0.3.6"
 #cc = "1.14.0"
 
 [features]
+default = ["port_e9"]
+
 # bootloader protocols
 # must be marked with `bootp_`
 bootp_limine = []

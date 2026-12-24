@@ -34,16 +34,24 @@ where
     }
 }
 
-fn kmain<FbT: Framebuf, BlIT: BootloaderInfo>(boot_fbs: &[&FbT], bl_info: &BlIT) -> ! {
+fn kmain<FbT, BlIT>(boot_fbs: &[&FbT], bl_info: &BlIT) -> !
+where
+    FbT: Framebuf,
+    BlIT: BootloaderInfo,
+{
     let mut port_e9 = unsafe { PortE9Logger::new() };
 
-    writeln!(port_e9, "Bootloader:
+    writeln!(
+        port_e9,
+        "Bootloader:
   protocol = {0}
   name = {1}
   version = {2}\n",
         bl_info.boot_protocol(),
         bl_info.bl_name(),
-        bl_info.bl_version()).unwrap();
+        bl_info.bl_version()
+    )
+    .unwrap();
 
     let mut i = 0;
     for &fb in boot_fbs {
@@ -56,7 +64,13 @@ fn kmain<FbT: Framebuf, BlIT: BootloaderInfo>(boot_fbs: &[&FbT], bl_info: &BlIT)
         write_pattern(fb, 512, 256, |i, j| RgbColor::new(i, j, i));
 
         writeln!(port_e9, "Framebuffer {}:", i).unwrap();
-        writeln!(port_e9, "  resolution = {}x{}", fb.get_width(), fb.get_height()).unwrap();
+        writeln!(
+            port_e9,
+            "  resolution = {}x{}",
+            fb.get_width(),
+            fb.get_height()
+        )
+        .unwrap();
         if let Some(bpp) = fb.get_bpp() {
             writeln!(port_e9, "  bpp = {bpp}").unwrap();
         }
