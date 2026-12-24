@@ -1,10 +1,10 @@
 [package]
-name = "alphos-kernel"
+name = "alph-kernel"
 version = "0.1.0"
 edition = "2024"
 
 [[bin]]
-name = "alphos-kernel"
+name = "alph-kernel"
 path = "src/kmain.rs"
 
 [profile.dev]
@@ -24,3 +24,5 @@ build-rs = "0.3.6"
 # bootloader protocols
 # must be marked with `bootp_`
 bootp_limine = []
+
+port_e9 = []

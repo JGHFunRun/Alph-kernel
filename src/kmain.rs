@@ -1,9 +1,10 @@
 #![no_std]
 #![no_main]
+#![feature(core_io)]
 
 #[cfg(not(target_os = "alphos"))]
 compile_error!(
-    "You are not targeted for alphos. Please use `./cargo-args` (or `./a`), or use --target."
+    "You are not targeted for alphos. Please use `./cargo-args` (or `./a`), or use --target (not recommended)."
 );
 
 pub mod arch;
@@ -16,18 +17,35 @@ pub mod panic;
 
 use framebuf::{Framebuf, RgbColor};
 
+use arch::x86_64::port_e9::PortE9Logger;
+
+use boot::BootloaderInfo;
+
+use core::io::Write;
+
 fn write_pattern<FbT: Framebuf, F>(fb: &FbT, x: usize, y: usize, f: F)
 where
     F: Fn(u8, u8) -> RgbColor,
 {
-    for i in 0u8..u8::MAX {
-        for j in 0u8..u8::MAX {
+    for j in 0u8..u8::MAX {
+        for i in 0u8..u8::MAX {
             fb.set_pixel(x + i as usize, y + j as usize, f(i, j));
         }
     }
 }
 
-fn kmain<FbT: Framebuf>(boot_fbs: &[&FbT]) -> ! {
+fn kmain<FbT: Framebuf, BlIT: BootloaderInfo>(boot_fbs: &[&FbT], bl_info: &BlIT) -> ! {
+    let mut port_e9 = unsafe { PortE9Logger::new() };
+
+    writeln!(port_e9, "Bootloader:
+  protocol = {0}
+  name = {1}
+  version = {2}\n",
+        bl_info.boot_protocol(),
+        bl_info.bl_name(),
+        bl_info.bl_version()).unwrap();
+
+    let mut i = 0;
     for &fb in boot_fbs {
         write_pattern(fb, 0, 0, |i, j| RgbColor::new(i, j, 0));
         write_pattern(fb, 256, 0, |i, j| RgbColor::new(i, 0, j));
@@ -36,6 +54,15 @@ fn kmain<FbT: Framebuf>(boot_fbs: &[&FbT]) -> ! {
         write_pattern(fb, 256, 256, |i, j| RgbColor::new(i, j, j));
         write_pattern(fb, 512, 0, |i, j| RgbColor::new(i, i, j));
         write_pattern(fb, 512, 256, |i, j| RgbColor::new(i, j, i));
+
+        writeln!(port_e9, "Framebuffer {}:", i).unwrap();
+        writeln!(port_e9, "  resolution = {}x{}", fb.get_height(), fb.get_width()).unwrap();
+        if let Some(bpp) = fb.get_bpp() {
+            writeln!(port_e9, "  bpp = {bpp}").unwrap();
+        }
+        writeln!(port_e9);
+
+        i += 1;
     }
 
     loop {}

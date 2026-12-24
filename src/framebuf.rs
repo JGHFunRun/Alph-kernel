@@ -19,4 +19,6 @@ pub trait Framebuf {
     fn get_height(&self) -> usize;
 
     fn set_pixel(&self, x: usize, y: usize, color: RgbColor);
+
+    fn get_bpp(&self) -> Option<u16>;
 }

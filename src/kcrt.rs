@@ -37,3 +37,13 @@ unsafe extern "C" fn memcpy(dest: *mut c_void, src: *const c_void, n: usize) -> 
 // TODO: Implement memmove
 
 // TODO: Implement memset
+
+#[unsafe(no_mangle)]
+unsafe extern "C" fn strlen(s: *const i8) -> usize {
+    let mut i = 0;
+    while unsafe { s.add(i).read_volatile() != 0 } {
+        i += 1;
+    }
+
+    i
+}

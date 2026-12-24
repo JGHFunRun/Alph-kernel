@@ -1,7 +1,7 @@
 # Builds images (.iso and .img)
 # *only* used to build the images
 # use cargo to build the kernel
-# this assumes the kernel is located at `target/${ARCH}-alphos/${BUILD_TYPE}/alphos-kernel`
+# this assumes by default the kernel is located at `target/${ARCH}-alphos/${BUILD_TYPE}/alph-kernel`
 
 limine-dir := ~/clone/limine-binary
 
@@ -9,7 +9,7 @@ limine-conf := limine.conf
 
 arch := x86_64
 build-type := debug
-kernel-path := target/${arch}-alphos/${build-type}/alphos-kernel
+kernel-path := target/${arch}-alphos/${build-type}/alph-kernel
 
 # note: These do NOT include the file extension
 # that is provided below by each target (eg. the iso file is '${image-path}.iso: ...')
@@ -23,7 +23,7 @@ all: hdd-img cdrom
 ${kernel-path}:
 	@echo 'File "$@" not found.'
 	@echo 'For this repo at this time, make is only used to generate the disk image.'
-	@echo 'You likely need to build the kernel with Cargo.'
+	@echo 'You likely need to build the kernel with Cargo first.'
 	@echo 'For a default build for ${arch}, run `cargo build $$(./a ${arch})`'
 	@echo "If you have already built the kernel, provide its path by passing the 'kernel-path' argument to make."
 	@exit 1

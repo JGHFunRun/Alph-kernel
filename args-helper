@@ -43,7 +43,7 @@ def main(argv):
 
     parser = argparse.ArgumentParser(
              prog=argv[0],
-             description='Provides build arguments for AlphOS kernel to Cargo')
+             description='Provides build arguments for Alph kernel to Cargo')
 
     parser.add_argument('arch',
                         help='target architecture')

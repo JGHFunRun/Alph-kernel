@@ -1,11 +1,14 @@
 use crate::kmain;
 
 use crate::framebuf::{Framebuf, RgbColor};
+use crate::boot::BootloaderInfo;
 
 use limine::framebuffer::Framebuffer as LimineFramebuffer;
 use limine::paging::PagingMode;
 use limine::request::*;
 use limine::{BaseRevision, RequestsEndMarker, RequestsStartMarker};
+
+use core::ops::Deref;
 
 #[unsafe(link_section = ".limine_requests_start")]
 #[used]
@@ -29,6 +32,10 @@ static PAGING_REQUEST: PagingModeRequest = PagingModeRequest::new(
     PagingMode::X86_64_5LVL,
 );
 
+#[unsafe(link_section = ".limine_requests")]
+static BOOTLOADER_INFO: BootloaderInfoRequest = BootloaderInfoRequest::new();
+
+// --- Implementations over Limine structs --- //
 impl Framebuf for LimineFramebuffer {
     fn get_width(&self) -> usize {
         self.width as usize
@@ -39,7 +46,6 @@ impl Framebuf for LimineFramebuffer {
     }
 
     fn set_pixel(&self, x: usize, y: usize, color: RgbColor) {
-        // TODO: panic! is too harsh, but I don't like returning a Result<> or Option<>
         if x >= self.get_width() || y >= self.get_height() {
             return;
         }
@@ -70,6 +76,24 @@ impl Framebuf for LimineFramebuffer {
                 );
         }
     }
+
+    fn get_bpp(&self) -> Option<u16> {
+        Some(self.bpp)
+    }
+}
+
+impl BootloaderInfo for BootloaderInfoRespData {
+    fn boot_protocol(&self) -> &'static str {
+        "Limine"
+    }
+
+    fn bl_name(&self) -> &str {
+        self.name()
+    }
+
+    fn bl_version(&self) -> &str {
+        self.version()
+    }
 }
 
 #[unsafe(no_mangle)]
@@ -83,5 +107,7 @@ extern "C" fn _start() -> ! {
         None => &[],
     };
 
-    kmain(framebuffers);
+    let bl_info = BOOTLOADER_INFO.response().unwrap().deref();
+
+    kmain(framebuffers, bl_info);
 }
