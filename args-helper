@@ -65,7 +65,7 @@ def main(argv):
     if bootloader == None:
         eprint(f'{progname}: error: bootloader protocol not specified and arch {arch} does not have a default bootloader protocol. Use option `-B` to specify.')
 
-    p_arg(f'-Zbuild-std=core')
+    p_arg(f'-Zbuild-std=core,alloc')
     p_arg(f'-Zjson-target-spec --target={arch_target[arch]}')
     p_arg(f'--features=bootp_{bootloader}')
 

@@ -16,10 +16,12 @@
     "host_tools": false,
     "standard_library_support": {
       "default": [
-        "core"
+        "core",
+        "alloc"
       ],
       "supported": [
-        "core"
+        "core",
+        "alloc"
       ]
     },
     "std": false,

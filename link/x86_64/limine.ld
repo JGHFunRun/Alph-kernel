@@ -21,13 +21,13 @@ SECTIONS {
 
 	. = ALIGN(CONSTANT(MAXPAGESIZE));
 
-	text : {
+	.text : {
 		*(.text .text.*)
 	} :text
 
 	. = ALIGN(CONSTANT(MAXPAGESIZE));
 
-	rodata : {
+	.rodata : {
 		*(.rodata .rodata.*)
 	} :rodata
 
@@ -37,13 +37,13 @@ SECTIONS {
 
 	. = ALIGN(CONSTANT(MAXPAGESIZE));
 
-	data : {
+	.data : {
 		*(.data .data.*)
 	} :data
 
-	bss : {
+	.bss : {
 		*(.bss .bss.*)
-	} :bss
+	} :data
 
 	/DISCARD/ : {
 		*(.eh_frame*)

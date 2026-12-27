@@ -1,4 +1,4 @@
-==Alph kernel==
+# Alph kernel
 
 rustc version: rustc 1.102.0-nightly (0d885462f 2026-12-07)
 ld/binutils version: GNU ld (GNU Binutils) 2.45.50.20250921

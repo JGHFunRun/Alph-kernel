@@ -9,19 +9,23 @@ compile_error!(
 
 pub mod arch;
 pub mod boot;
+pub mod logging;
+pub mod memory;
 
 pub mod framebuf;
 
 pub mod kcrt;
 pub mod panic;
 
-use framebuf::{Framebuf, RgbColor};
-
-use arch::x86_64::port_e9::PortE9Logger;
-
 use boot::BootloaderInfo;
+use framebuf::{Framebuf, RgbColor};
+use logging::*;
+use memory::MemEnt;
 
 use core::io::Write;
+
+#[cfg(feature = "port_e9")]
+use arch::x86_64::port_e9::*;
 
 fn write_pattern<FbT: Framebuf, F>(fb: &FbT, x: usize, y: usize, f: F)
 where
@@ -34,15 +38,17 @@ where
     }
 }
 
-fn kmain<FbT, BlIT>(boot_fbs: &[&FbT], bl_info: &BlIT) -> !
+fn kmain<FbT, BlIT, MemEntT>(boot_fbs: &[&FbT], bl_info: &BlIT, mem_info: &[&MemEntT]) -> !
 where
     FbT: Framebuf,
     BlIT: BootloaderInfo,
+    MemEntT: MemEnt,
 {
-    let mut port_e9 = unsafe { PortE9Logger::new() };
+    #[cfg(feature = "port_e9")]
+    GLOBAL_LOGGER.lock().enroll(&PORT_E9);
 
     writeln!(
-        port_e9,
+        GLOBAL_LOGGER.lock(),
         "Bootloader:
   protocol = {0}
   name = {1}
@@ -63,21 +69,34 @@ where
         write_pattern(fb, 512, 0, |i, j| RgbColor::new(i, i, j));
         write_pattern(fb, 512, 256, |i, j| RgbColor::new(i, j, i));
 
-        writeln!(port_e9, "Framebuffer {}:", i).unwrap();
+        writeln!(GLOBAL_LOGGER.lock(), "Framebuffer {}:", i).unwrap();
         writeln!(
-            port_e9,
+            GLOBAL_LOGGER.lock(),
             "  resolution = {}x{}",
             fb.get_width(),
             fb.get_height()
         )
         .unwrap();
         if let Some(bpp) = fb.get_bpp() {
-            writeln!(port_e9, "  bpp = {bpp}").unwrap();
+            writeln!(GLOBAL_LOGGER.lock(), "  bpp = {bpp}").unwrap();
         }
-        writeln!(port_e9);
+        writeln!(GLOBAL_LOGGER.lock()).unwrap();
 
         i += 1;
     }
+
+    writeln!(GLOBAL_LOGGER.lock(), "Memory entries:").unwrap();
+    for &mement in mem_info {
+        writeln!(
+            GLOBAL_LOGGER.lock(),
+            "base {:16x}, len {:16x}, type {:?}",
+            mement.base_addr(),
+            mement.length(),
+            mement.mem_use()
+        )
+        .unwrap();
+    }
+    writeln!(GLOBAL_LOGGER.lock()).unwrap();
 
     loop {}
 }

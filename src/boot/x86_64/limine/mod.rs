@@ -2,8 +2,10 @@ use crate::kmain;
 
 use crate::boot::BootloaderInfo;
 use crate::framebuf::{Framebuf, RgbColor};
+use crate::memory::*;
 
 use limine::framebuffer::Framebuffer as LimineFramebuffer;
+use limine::memmap::*;
 use limine::paging::PagingMode;
 use limine::request::*;
 use limine::{BaseRevision, RequestsEndMarker, RequestsStartMarker};
@@ -34,6 +36,12 @@ static PAGING_REQUEST: PagingModeRequest = PagingModeRequest::new(
 
 #[unsafe(link_section = ".limine_requests")]
 static BOOTLOADER_INFO: BootloaderInfoRequest = BootloaderInfoRequest::new();
+
+#[unsafe(link_section = ".limine_requests")]
+static MEMMAP: MemmapRequest = MemmapRequest::new();
+
+#[unsafe(link_section = ".limine_requests")]
+static HHDM: HhdmRequest = HhdmRequest::new();
 
 // --- Implementations over Limine structs --- //
 impl Framebuf for LimineFramebuffer {
@@ -96,8 +104,38 @@ impl BootloaderInfo for BootloaderInfoRespData {
     }
 }
 
+impl MemEnt for Entry {
+    fn base_addr(&self) -> usize {
+        self.base as usize
+    }
+
+    fn length(&self) -> usize {
+        self.length as usize
+    }
+
+    fn mem_use(&self) -> MemUse {
+        match self.type_ {
+            MEMMAP_USABLE => MemUse::Usable,
+            MEMMAP_RESERVED => MemUse::Reserved,
+            MEMMAP_ACPI_RECLAIMABLE => MemUse::AcpiReclaimable,
+            MEMMAP_ACPI_NVS => MemUse::AcpiNvs,
+            MEMMAP_BAD_MEMORY => MemUse::BadMem,
+            MEMMAP_BOOTLOADER_RECLAIMABLE => MemUse::BootloaderReclaimable,
+            MEMMAP_EXECUTABLE_AND_MODULES => MemUse::Kernel,
+            MEMMAP_FRAMEBUFFER => MemUse::Framebuffer,
+            MEMMAP_MAPPED_RESERVED => MemUse::MappedReserved,
+            _ => MemUse::Unknown,
+        }
+    }
+}
+
 #[unsafe(no_mangle)]
 extern "C" fn _start() -> ! {
+    // lol, lmfao even
+    unsafe {
+        (&raw const crate::arch::x86_64::HHDMM_BASE as *mut u64).write(HHDM.response().unwrap().offset);
+    }
+
     if !BASE_REVISION.is_supported() {
         panic!();
     }
@@ -108,6 +146,7 @@ extern "C" fn _start() -> ! {
     };
 
     let bl_info = BOOTLOADER_INFO.response().unwrap().deref();
+    let mem_info = MEMMAP.response().unwrap().entries();
 
-    kmain(framebuffers, bl_info);
+    kmain(framebuffers, bl_info, mem_info);
 }

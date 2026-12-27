@@ -53,6 +53,7 @@ ${image-path}.img: ${kernel-path} ${limine-conf}
 	mcopy -i $@@@${hdd-part-offset} ${limine-dir}/BOOTX64.EFI \
 		${limine-dir}/BOOTIA32.EFI ::/EFI/BOOT
 	@echo "[Finished building hdd-img $@]"
+	@echo
 
 .PHONY: cdrom
 cdrom: ${image-path}.iso
@@ -74,3 +75,4 @@ ${image-path}.iso: ${kernel-path} ${limine-conf}
 		-efi-boot-part --efi-boot-image --protective-msdos-label \
 		$@.d -o $@
 	@echo "[Finished building cdrom $@]"
+	@echo

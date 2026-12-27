@@ -2,13 +2,17 @@ use core::io::{Result, prelude::*};
 
 use super::ports::{PortAddr, outb};
 
+use spin::Mutex;
+
+pub static PORT_E9: Mutex<PortE9Logger> = Mutex::new(unsafe { PortE9Logger::new() });
+
 #[derive(Copy, Clone)]
 pub struct PortE9Logger {
     port_e9: PortAddr,
 }
 
 impl PortE9Logger {
-    pub unsafe fn new() -> Self {
+    pub const unsafe fn new() -> Self {
         PortE9Logger { port_e9: 0xE9 }
     }
 }

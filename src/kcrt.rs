@@ -1,8 +1,13 @@
-//! Rustc and the core crate rely on these functions.
+//! Rust & the core crate require these symbols from the C standard library.
 
 #![allow(unsafe_op_in_unsafe_fn)]
 
 use core::ffi::{c_int, c_void};
+
+#[unsafe(no_mangle)]
+unsafe extern "C" fn bcmp(x: *const c_void, y: *const c_void, n: usize) -> c_int {
+    memcmp(x, y, n)
+}
 
 #[unsafe(no_mangle)]
 unsafe extern "C" fn memcmp(x: *const c_void, y: *const c_void, n: usize) -> c_int {
