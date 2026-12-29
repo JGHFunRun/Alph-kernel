@@ -11,6 +11,7 @@ pub mod arch;
 pub mod boot;
 pub mod logging;
 pub mod memory;
+pub mod serial;
 
 pub mod framebuf;
 
@@ -22,10 +23,15 @@ use framebuf::{Framebuf, RgbColor};
 use logging::*;
 use memory::MemEnt;
 
-use core::io::Write;
+use arch::IOAddr;
+
+#[cfg(feature = "pc_serial")]
+use serial::pc_serial::init_pc_serial_ports;
 
 #[cfg(feature = "port_e9")]
 use arch::x86_64::port_e9::*;
+
+use core::io::Write;
 
 fn write_pattern<FbT: Framebuf, F>(fb: &FbT, x: usize, y: usize, f: F)
 where
@@ -46,6 +52,9 @@ where
 {
     #[cfg(feature = "port_e9")]
     GLOBAL_LOGGER.lock().enroll(&PORT_E9);
+
+    #[cfg(feature = "pc_serial")]
+    init_pc_serial_ports();
 
     writeln!(
         GLOBAL_LOGGER.lock(),

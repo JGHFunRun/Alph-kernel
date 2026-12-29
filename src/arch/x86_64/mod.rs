@@ -6,6 +6,8 @@ pub mod port_e9;
 
 use core::arch::asm;
 
+use core::ops::Add;
+
 use common::*;
 
 /// This is to be initialized before *anything* happens.
@@ -45,12 +47,60 @@ pub mod common {
 
     use ports::*;
 
+    pub type VAddr = usize;
     pub type PAddr = usize;
 
+    #[derive(Debug, Copy, Clone)]
     pub enum IOAddr {
-        VAddr(*mut ()),
+        VAddr(usize),
         PAddr(PAddr),
         Port(PortAddr),
+    }
+
+    impl IOAddr {
+        pub unsafe fn writeb(self, val: u8) {
+            unsafe {
+                match self {
+                    Self::VAddr(vaddr) => {
+                        (vaddr as *mut u8).write_volatile(val);
+                    },
+                    Self::PAddr(paddr) => {
+                        paddr_write(paddr, val);
+                    },
+                    Self::Port(port) => {
+                        outb(port, val);
+                    },
+                }
+            }
+        }
+
+        pub unsafe fn readb(self) -> u8 {
+            unsafe {
+                match self {
+                    Self::VAddr(vaddr) => {
+                        (vaddr as *mut u8).read_volatile()
+                    },
+                    Self::PAddr(paddr) => {
+                        paddr_read(paddr)
+                    },
+                    Self::Port(port) => {
+                        inb(port)
+                    },
+                }
+            }
+        }
+    }
+
+    impl Add<usize> for IOAddr {
+        type Output = IOAddr;
+
+        fn add(self, offset: usize) -> Self {
+            match self {
+                Self::VAddr(vaddr) => Self::VAddr(vaddr + offset),
+                Self::PAddr(paddr) => Self::PAddr(paddr + offset),
+                Self::Port(port) => Self::Port(port + (offset as u16)),
+            }
+        }
     }
 
     pub unsafe fn paddr_read<T>(paddr: PAddr) -> T {

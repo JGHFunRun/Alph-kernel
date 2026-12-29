@@ -22,10 +22,11 @@ build-rs = "0.3.6"
 #cc = "1.14.0"
 
 [features]
-default = []
+default = ["pc_serial"]
 
 # bootloader protocols
 # must be marked with `bootp_`
 bootp_limine = ["dep:limine"]
 
+pc_serial = []
 port_e9 = []

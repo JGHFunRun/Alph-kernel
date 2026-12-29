@@ -21,3 +21,10 @@ pub unsafe fn outw(port: PortAddr, val: u16) {
 pub unsafe fn outl(port: PortAddr, val: u32) {
     asm!("out %eax, %dx", in("dx") port, in("eax") val, options(att_syntax));
 }
+
+#[inline(always)]
+pub unsafe fn inb(port: PortAddr) -> u8 {
+    let mut val: u8;
+    asm!("in %dx, %al", in("dx") port, out("al") val, options(att_syntax));
+    val
+}
